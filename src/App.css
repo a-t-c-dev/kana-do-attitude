@@ -1,0 +1,250 @@
+main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 48px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+header {
+  text-align: center;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  letter-spacing: -0.02em;
+}
+
+h1 span {
+  color: var(--accent);
+}
+
+.tagline {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+
+/* ---- Tile ---- */
+
+.tile {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 2px 0 var(--line), 0 12px 32px rgb(0 0 0 / 0.06);
+}
+
+.tile-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.badge {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+}
+.badge.hiragana { color: var(--hira); }
+.badge.katakana { color: var(--kata); }
+
+.cells {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0;
+}
+
+/* Crossword-style: cells share borders */
+.cell {
+  min-width: 88px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2px solid var(--ink);
+  margin: 0 0 12px -2px;
+  background: var(--paper);
+  transition: background-color 0.15s;
+}
+.cell:first-child { margin-left: 0; }
+
+.kana {
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  font-size: 2.6rem;
+  line-height: 1;
+  padding: 16px 0 12px;
+  white-space: nowrap;
+}
+
+.cell input {
+  width: 100%;
+  border: 0;
+  border-top: 1px dashed var(--line);
+  background: transparent;
+  color: var(--ink);
+  text-align: center;
+  font: 600 1.15rem ui-monospace, 'SF Mono', Menlo, monospace;
+  padding: 10px 4px;
+  outline: none;
+}
+
+.cell:focus-within {
+  box-shadow: inset 0 0 0 3px var(--focus);
+  position: relative;
+  z-index: 1;
+}
+
+.cell.correct { background: var(--correct-bg); }
+.cell.correct input { color: var(--correct); }
+.cell.wrong { background: var(--wrong-bg); }
+.cell.wrong input {
+  color: var(--wrong);
+  text-decoration: line-through;
+  cursor: pointer;
+}
+
+.answer {
+  font: 600 0.8rem ui-monospace, 'SF Mono', Menlo, monospace;
+  color: var(--wrong);
+  padding-bottom: 6px;
+  min-height: 1.3em;
+}
+
+/* ---- Result ---- */
+
+.result {
+  min-height: 120px;
+  text-align: center;
+  padding-top: 12px;
+}
+
+.meaning {
+  font-size: 1.2rem;
+  margin: 0 0 4px;
+}
+
+.verdict {
+  margin: 0 0 16px;
+  color: var(--muted);
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 10px 22px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--ink);
+  color: var(--paper);
+  cursor: pointer;
+}
+button:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+footer {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+@media (max-width: 480px) {
+  .tile { padding: 16px 8px; }
+  .cell { min-width: 72px; }
+  .kana { font-size: 2.1rem; }
+}
+
+/* ---- Click-to-reveal kana ---- */
+
+button.kana {
+  all: unset;
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', 'Yu Gothic', sans-serif;
+  font-size: 2.6rem;
+  line-height: 1;
+  padding: 16px 8px 12px;
+  width: 100%;
+  box-sizing: border-box;
+  text-align: center;
+  white-space: nowrap;
+  cursor: help;
+}
+button.kana:disabled { cursor: default; }
+button.kana:not(:disabled):hover { background: rgb(127 127 127 / 0.08); }
+button.kana:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+
+@media (max-width: 480px) {
+  button.kana { font-size: 2.1rem; }
+}
+
+/* ---- Most missed ---- */
+
+.tricky {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 20px;
+}
+
+.tricky-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.tricky h2 {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+button.link {
+  background: none;
+  color: var(--muted);
+  padding: 0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: underline;
+}
+
+.tricky ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+
+.tricky li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.t-kana {
+  grid-row: span 2;
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+  font-size: 1.6rem;
+}
+.t-romaji { font: 600 0.9rem ui-monospace, 'SF Mono', Menlo, monospace; }
+.t-count { font-size: 0.75rem; color: var(--wrong); }
+
+footer { text-align: center; }
+.credit { font-size: 0.8rem; }
+.credit a { color: inherit; }
