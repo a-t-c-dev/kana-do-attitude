@@ -1,15 +1,60 @@
 import { useEffect, useMemo, useState } from 'react'
 import KanaTile from './KanaTile'
-import { createPicker, loadWordList, STARTER_WORDS, type Word } from './words'
+import { createPicker, loadRikishi, loadWordList, STARTER_WORDS, type RikishiList, type Word } from './words'
 import { clearStats, loadStats, mostMissed, recordWord, type CellResult } from './stats'
 import './App.css'
 
 
+type Mode = 'words' | 'sumo'
+const MODE_KEY = 'kana-do-attitude:mode'
+
+function savedMode(): Mode {
+  try {
+    return localStorage.getItem(MODE_KEY) === 'sumo' ? 'sumo' : 'words'
+  } catch {
+    return 'words'
+  }
+}
+
 export default function App() {
   // Start on the built-in list; swap to the full JMdict list once it has loaded.
   const [words, setWords] = useState<Word[]>(STARTER_WORDS)
-  const pickWord = useMemo(() => createPicker(words), [words])
+  const [rikishi, setRikishi] = useState<RikishiList | null>(null)
+  const [mode, setMode] = useState<Mode>('words')
+  const [sumoError, setSumoError] = useState('')
+
+  const pool = mode === 'sumo' && rikishi ? rikishi.words : words
+  const pickWord = useMemo(() => createPicker(pool), [pool])
   const [word, setWord] = useState(() => createPicker(STARTER_WORDS)())
+
+  const switchMode = async (to: Mode) => {
+    setSumoError('')
+    let list = rikishi
+    if (to === 'sumo' && !list) {
+      try {
+        list = await loadRikishi()
+        setRikishi(list)
+      } catch (err) {
+        console.warn(err)
+        setSumoError("Couldn't load the rikishi list. Try again later.")
+        return
+      }
+    }
+    setMode(to)
+    try {
+      localStorage.setItem(MODE_KEY, to)
+    } catch {
+      // not persisted; fine
+    }
+    setWord(createPicker(to === 'sumo' && list ? list.words : words)())
+    setRound((r) => r + 1)
+  }
+
+  // Restore sumo mode from a previous visit.
+  useEffect(() => {
+    if (savedMode() === 'sumo') void switchMode('sumo')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   const [round, setRound] = useState(0) // remounts the tile for every new word
   const [score, setScore] = useState({ perfect: 0, played: 0 })
 
@@ -37,6 +82,23 @@ export default function App() {
           Kana <span>Do</span> Attitude
         </h1>
         <p className="tagline">Type the romaji for each sound. Stuck? Click a character to reveal it.</p>
+        <button
+          className={`mode-toggle ${mode === 'sumo' ? 'on' : ''}`}
+          aria-pressed={mode === 'sumo'}
+          onClick={() => switchMode(mode === 'sumo' ? 'words' : 'sumo')}
+        >
+          {mode === 'sumo' ? (
+            '← Back to everyday words'
+          ) : (
+            <>
+              <span lang="ja">相撲</span> Sumo mode
+            </>
+          )}
+        </button>
+        {mode === 'sumo' && rikishi && (
+          <p className="mode-note">Ring names from the top three divisions, {rikishi.basho} banzuke</p>
+        )}
+        {sumoError && <p className="mode-note error">{sumoError}</p>}
       </header>
 
       <KanaTile key={round} word={word} onNext={next} />
@@ -74,6 +136,12 @@ export default function App() {
         {score.played > 0 && (
           <p>
             {score.perfect} / {score.played} words perfect first time
+          </p>
+        )}
+        {mode === 'sumo' && rikishi && (
+          <p className="credit">
+            Sumo data provided by <a href="https://www.sumo-api.com/">Sumo-API.com</a>. Name readings from
+            the <a href="https://www.sumo.or.jp/">Japan Sumo Association</a>.
           </p>
         )}
         <p className="credit">

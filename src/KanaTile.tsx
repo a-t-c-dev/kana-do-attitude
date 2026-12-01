@@ -140,7 +140,10 @@ export default function KanaTile({ word, onNext }: Props) {
   return (
     <section className="tile" aria-label={`${scriptOf(word.kana)} word`}>
       <div className="tile-meta">
-        <span className={`badge ${scriptOf(word.kana).toLowerCase()}`}>{scriptOf(word.kana)}</span>
+        <span className={`badge ${scriptOf(word.kana).toLowerCase()}`}>
+          {scriptOf(word.kana)}
+          {word.tag && <span className="tag"> · {word.tag}</span>}
+        </span>
         <span className="cell-count">
           {cells.length} sound{cells.length === 1 ? '' : 's'}
         </span>
@@ -192,8 +195,17 @@ export default function KanaTile({ word, onNext }: Props) {
       <div className={`result ${done ? 'show' : ''}`}>
         {done && (
           <>
+            {word.kanji && (
+              <p className="kanji" lang="ja">
+                {word.kanji}
+              </p>
+            )}
             <p className="meaning">
-              <strong>{cells.map((c) => c.answers[0]).join('')}</strong> · {word.meaning}
+              <strong>{cells.map((c) => c.answers[0]).join('')}</strong>
+              {word.en && word.en.toLowerCase() !== cells.map((c) => c.answers[0]).join('') && (
+                <> ({word.en})</>
+              )}{' '}
+              · {word.meaning}
             </p>
             <p className="verdict">
               {allCorrect

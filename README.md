@@ -36,6 +36,30 @@ above it. A small hand-picked list in `src/words.ts` is used until the full list
 Because every word is shown in kana only, words that sound the same can't be told apart.
 Each word shows the meaning of the most common one.
 
+## Sumo mode
+
+Press **相撲 Sumo mode** to practise the ring names (shikona) of the wrestlers in the top
+three divisions (Makuuchi, Juryo and Makushita, about 190 wrestlers). Ring names are
+written in kanji, so you type the hiragana reading. Once you've finished, the kanji appears
+with the wrestler's English name, rank and stable. Press the button again to go back to
+everyday words. The app remembers which mode you were in.
+
+`public/rikishi.json` is built by `scripts/build-rikishi.ts`. Re-run it when a new banzuke
+(ranking list) comes out, six times a year:
+
+```bash
+npm run rikishi                   # latest published banzuke
+npm run rikishi -- --basho 202701 # a specific tournament
+```
+
+- The banzuke, stables and Japan Sumo Association IDs come from
+  [Sumo-API](https://sumo-api.com). Sumo-API has kanji and English names but no kana.
+- The hiragana reading of each name comes from the wrestler's profile page on the
+  [Japan Sumo Association](https://www.sumo.or.jp/) website. Each page is fetched once,
+  about one a second, and cached in `scripts/.cache/jsa/`.
+- Each reading is checked against Sumo-API's English name, ignoring long vowels
+  (ほうしょうりゅう matches "Hoshoryu"). Anything that doesn't match is left out and listed.
+
 ## Running it
 
 Built with React, TypeScript and Vite.
@@ -70,6 +94,7 @@ The download is cached in `scripts/.cache/`, which git ignores.
 | `src/stats.ts` | Miss counts for each character, stored in localStorage |
 | `src/words.ts` | Starter words, loading `words.json`, the frequency-weighted picker |
 | `scripts/build-words.ts` | Builds `public/words.json` from JMdict |
+| `scripts/build-rikishi.ts` | Builds `public/rikishi.json` from Sumo-API and JSA profile pages |
 
 ## Licence and credits
 
@@ -77,3 +102,7 @@ Word data comes from **JMdict**, © the
 [Electronic Dictionary Research and Development Group](https://www.edrdg.org/), and is
 used under [CC BY-SA 4.0](https://www.edrdg.org/edrdg/licence.html).
 `public/words.json` is a derivative of JMdict and is shared under the same licence.
+
+Sumo data is provided by [Sumo-API.com](https://www.sumo-api.com/). Name readings come from
+the [Japan Sumo Association](https://www.sumo.or.jp/) (© Nihon Sumo Kyokai). Both are
+credited in the app while Sumo mode is on.

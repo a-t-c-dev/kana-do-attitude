@@ -2,6 +2,9 @@ export interface Word {
   kana: string
   meaning: string
   band?: number // JMdict frequency band: 1 = most common … 48, 49 = common but unranked
+  kanji?: string // shown after the word is finished (sumo mode)
+  en?: string // official English spelling, shown if it differs from the Hepburn romaji
+  tag?: string // extra label next to the script badge, e.g. the division
 }
 
 // A small hand-picked list, used until the full list (public/words.json,
@@ -90,6 +93,43 @@ export function createPicker(words: Word[]) {
     let w = pickOnce()
     while (w.kana === exclude?.kana) w = pickOnce()
     return w
+  }
+}
+
+// ---- Sumo mode ---------------------------------------------------------------
+
+interface RawRikishi {
+  kana: string
+  kanji: string
+  en: string
+  rank: string
+  division: string
+  heya: string
+}
+
+export interface RikishiList {
+  words: Word[]
+  basho: string // e.g. "November 2026"
+}
+
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+
+export async function loadRikishi(): Promise<RikishiList> {
+  const res = await fetch(`${import.meta.env.BASE_URL}rikishi.json`)
+  if (!res.ok) throw new Error(`rikishi.json: ${res.status}`)
+  const data = (await res.json()) as { basho: string; rikishi: RawRikishi[] }
+  if (!data.rikishi.length) throw new Error('rikishi.json is empty')
+  const year = data.basho.slice(0, 4)
+  const month = MONTHS[Number(data.basho.slice(4)) - 1]
+  return {
+    basho: `${month} ${year}`,
+    words: data.rikishi.map((r) => ({
+      kana: r.kana,
+      kanji: r.kanji,
+      en: r.en,
+      meaning: [r.rank, r.heya && `${r.heya} stable`].filter(Boolean).join(' · '),
+      tag: r.division,
+    })),
   }
 }
 

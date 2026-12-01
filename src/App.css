@@ -248,3 +248,42 @@ button.link {
 footer { text-align: center; }
 .credit { font-size: 0.8rem; }
 .credit a { color: inherit; }
+
+/* ---- Sumo mode ---- */
+
+.mode-toggle {
+  margin-top: 16px;
+  background: transparent;
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  padding: 8px 18px;
+}
+.mode-toggle span[lang='ja'] {
+  font-family: 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif;
+  margin-right: 4px;
+}
+.mode-toggle:hover { background: rgb(127 127 127 / 0.1); }
+.mode-toggle.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.mode-note {
+  margin: 10px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.mode-note.error { color: var(--wrong); }
+
+.badge .tag {
+  color: var(--muted);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+}
+
+.kanji {
+  font-family: 'Noto Serif JP', 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  font-size: 2.2rem;
+  margin: 0 0 4px;
+}
